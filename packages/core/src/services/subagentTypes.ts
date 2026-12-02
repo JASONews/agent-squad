@@ -141,7 +141,14 @@ function serializeDiscovery(
         ...(model.defaultReasoningEffort === undefined
           ? {}
           : { default_reasoning_effort: model.defaultReasoningEffort }),
-        ...(profile === undefined ? {} : { profile: serializeModelProfile(profile) }),
+        ...(profile === undefined
+          ? {}
+          : {
+              profile: serializeModelProfile(
+                profile,
+                model.reasoningEfforts ?? discovery.reasoningEfforts,
+              ),
+            }),
       };
     }),
     ...(discovery.defaultModel === undefined ? {} : { default_model: discovery.defaultModel }),
@@ -174,20 +181,26 @@ function serializeCapabilityDetails(
 
 function serializeModelProfile(
   profile: ResolvedModelCapabilityProfile,
+  supportedEfforts?: readonly string[] | null,
 ): ModelCapabilityProfileInfo {
   const { source, effortProfiles, ...details } = profile;
+  const supported = supportedEfforts == null ? null : new Set(supportedEfforts);
+  const serializedEffortProfiles = effortProfiles === undefined
+    ? undefined
+    : Object.fromEntries(
+        Object.entries(effortProfiles)
+          .filter(([effort]) => supported === null || supported.has(effort))
+          .map(([effort, effortDetails]) => [
+            effort,
+            serializeCapabilityDetails(effortDetails),
+          ]),
+      );
   return {
     source,
     ...serializeCapabilityDetails(details),
-    ...(effortProfiles === undefined
+    ...(serializedEffortProfiles === undefined
+      || Object.keys(serializedEffortProfiles).length === 0
       ? {}
-      : {
-          effort_profiles: Object.fromEntries(
-            Object.entries(effortProfiles).map(([effort, effortDetails]) => [
-              effort,
-              serializeCapabilityDetails(effortDetails),
-            ]),
-          ),
-        }),
+      : { effort_profiles: serializedEffortProfiles }),
   };
 }

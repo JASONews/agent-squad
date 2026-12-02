@@ -143,7 +143,7 @@ bash skills/install.sh all
 
 ## Example
 
-Choose models from `list_subagent_types`. Codex and Claude Code return the local account's model IDs and per-model reasoning levels. For Antigravity, use the exact variant ID from `agy models` and omit a separate effort. Older Claude Code clients fall back to a partial alias list.
+Choose models from `list_subagent_types`. Codex and Claude Code return the local account's model IDs and per-model reasoning levels. Older Claude Code clients fall back to a partial alias list. Antigravity variants fix the effort: `gemini-4-carbon-high` runs at `high` even if an older configuration also supplies a different effort. Orchestrator takes no separate effort. Use a configurable base model when you want to set the effort yourself.
 
 ```text
 User: Implement an Ollama embedding settings feature.

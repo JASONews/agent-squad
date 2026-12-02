@@ -8,7 +8,7 @@ import {
   ModelDiscoveryCommandError,
   runDiscoveryCommand,
 } from '../shared/model-discovery.js';
-import { agyModelArgs, parseAgyModels } from '../shared/native-models.js';
+import { agyModelArgs, agyModelEffortOptions, parseAgyModels } from '../shared/native-models.js';
 import { AgyTurnParser } from './jsonl.js';
 import { runJsonlProcess } from '../shared/jsonl-runner.js';
 import { runPtyProcess } from '../shared/pty-runner.js';
@@ -59,11 +59,11 @@ export class AntigravityAdapter implements CliAdapter {
     model: {
       parameter: 'model',
       source: 'agy --print --model <id>; choose an exact variant ID from agy models.',
-      examples: ['gemini-4-neon-xhigh', 'claude-opus-5-5-high'],
+      examples: ['gemini-4-carbon-high', 'gemini-4-neon-xhigh', 'claude-opus-5-5-high'],
     },
     reasoningEffort: {
       parameter: 'reasoning_effort',
-      source: 'For an exact variant ID, omit effort. On CLIs with --effort, a base model accepts a separate level.',
+      source: 'An exact variant ID fixes the effort; Orchestrator takes no separate effort. On CLIs with --effort, a base model accepts a separate level.',
     },
   };
 
@@ -78,7 +78,17 @@ export class AntigravityAdapter implements CliAdapter {
         timeoutMs: this.opts.modelDiscoveryTimeoutMs,
       }));
       if (!models.length) throw new ModelDiscoveryCommandError('model_discovery_protocol_error');
-      return { status: 'available', source: 'agy models', models };
+      return {
+        status: 'available', source: 'agy models',
+        models: models.map((model) => {
+          const reasoningEfforts = agyModelEffortOptions(model.id);
+          if (!reasoningEfforts) return model;
+          return {
+            ...model, reasoningEfforts,
+            ...(reasoningEfforts.length === 1 ? { defaultReasoningEffort: reasoningEfforts[0] } : {}),
+          };
+        }),
+      };
     });
   }
 

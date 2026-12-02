@@ -72,6 +72,31 @@ describe('ClaudeAdapter.discoverModels', () => {
       defaultReasoningEffort: 'max',
     });
   });
+
+  it('parses the sanitized Claude Code 2.1.334 initialize capture', async () => {
+    const a = new ClaudeAdapter({
+      binary: join(setupFakeClaudeBin(), 'claude'),
+      env: { ...process.env, FAKE_CLAUDE_MODE: 'catalog-2.1.334' },
+    });
+
+    expect(await a.discoverModels()).toEqual({
+      status: 'available',
+      source: 'claude stream-json initialize',
+      models: [
+        {
+          id: 'default',
+          label: 'Default (recommended)',
+          reasoningEfforts: ['low', 'medium', 'high', 'xhigh', 'max'],
+          isDefault: true,
+        },
+        { id: 'opus', label: 'Opus', reasoningEfforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
+        { id: 'fable', label: 'Fable', reasoningEfforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
+        { id: 'sonnet', label: 'Sonnet', reasoningEfforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
+        { id: 'haiku', label: 'Haiku', reasoningEfforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
+      ],
+      defaultModel: 'default',
+    });
+  });
 });
 
 describe('ClaudeAdapter.spawnSubagent', () => {

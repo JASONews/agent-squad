@@ -25,6 +25,7 @@ function contextUsage(value: unknown): ContextUsage | undefined {
   const normalized: ContextUsage = {
     inputTokens: tokenCount(usage.input_tokens),
     cachedInputTokens: tokenCount(usage.cached_input_tokens) ?? tokenCount(inputDetails.cached_tokens),
+    cacheWriteInputTokens: tokenCount(usage.cache_write_input_tokens),
     outputTokens: tokenCount(usage.output_tokens),
     reasoningOutputTokens: tokenCount(usage.reasoning_output_tokens) ?? tokenCount(outputDetails.reasoning_tokens),
     totalTokens: tokenCount(usage.total_tokens),

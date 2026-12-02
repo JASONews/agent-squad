@@ -5,6 +5,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const args = process.argv.slice(2);
 const mode = process.env.FAKE_CODEX_MODE ?? 'success';
 const fixture = process.env.FAKE_CODEX_FIXTURE;
+const modelListFixture = process.env.FAKE_CODEX_MODEL_LIST_FIXTURE
+  ? JSON.parse(readFileSync(process.env.FAKE_CODEX_MODEL_LIST_FIXTURE, 'utf8'))
+  : null;
 const lastMsg = process.env.FAKE_CODEX_LAST_MSG ?? 'fake-last-message';
 
 if (process.env.FAKE_CODEX_ARGS_FILE) {
@@ -31,7 +34,14 @@ if (args[0] === 'app-server') {
       if (message.method === 'initialize' && message.id === 1) {
         process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id: 1, result: {} })}\n`);
       }
-      if (message.method === 'model/list' && message.id === 2) {
+      if (message.method === 'model/list' && message.id === 2 && modelListFixture) {
+        process.stdout.write(`${JSON.stringify({
+          jsonrpc: '2.0',
+          id: 2,
+          result: modelListFixture,
+        })}\n`);
+      }
+      if (message.method === 'model/list' && message.id === 2 && !modelListFixture) {
         process.stdout.write(`${JSON.stringify({
           jsonrpc: '2.0',
           id: 2,

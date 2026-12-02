@@ -71,6 +71,35 @@ describe('CodexAdapter.discoverModels', () => {
       defaultModel: 'gpt-5.6-sol',
     });
   });
+
+  it('accepts the Codex 0.173.0 model/list shape and all current effort values', async () => {
+    const bin = setupFakeCodexBin();
+    const a = new CodexAdapter({
+      usePty: false,
+      env: {
+        ...withBin(bin),
+        FAKE_CODEX_MODEL_LIST_FIXTURE: join(fixtures, 'codex-0.173.0-model-list.json'),
+      },
+    });
+
+    expect(await a.discoverModels()).toEqual({
+      status: 'available',
+      source: 'codex app-server model/list',
+      models: [{
+        id: 'gpt-6.2-sol',
+        label: 'GPT-6.2-Sol',
+        isDefault: true,
+        reasoningEfforts: ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'],
+        defaultReasoningEffort: 'low',
+      }, {
+        id: 'gpt-6.2-astra',
+        label: 'GPT-6.2-Astra',
+        reasoningEfforts: ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'],
+        defaultReasoningEffort: 'low',
+      }],
+      defaultModel: 'gpt-6.2-sol',
+    });
+  });
 });
 
 describe('CodexAdapter.spawnSubagent', () => {

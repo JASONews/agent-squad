@@ -66,7 +66,7 @@ Typical mappings:
 |---|---|---|
 | `codex` | Use a visible ID from the local app-server catalog | Passed as `model_reasoning_effort`; use only levels listed for that model (including `ultra` where advertised) |
 | `opencode` | Passed as `--model` | Passed as `--variant` |
-| `antigravity` | Pass the ID from `agy models`, not the display label | An exact variant such as `gemini-4-neon-xhigh` already selects its effort. Omit `reasoning_effort` for a variant. Newer CLIs also accept a base model plus `--effort`. |
+| `antigravity` | Pass the ID from `agy models`, not the display label | Omit `reasoning_effort` for a fixed variant (e.g. `gemini-4-carbon-high`) or any Orchestrator ID. An empty `reasoning_efforts` list means no separate effort applies. Use a configurable base model when selecting a separate effort. |
 | `claude` | Use an alias from the local stream-json catalog. `default` follows the account and configuration. | Use that model's advertised levels. Agent Squad uses `max` for `default`; an explicit model without an effort uses its native default. |
 | `kimi` | Applied through the Kimi Code ACP model config option; omit it to use Kimi's default | Kimi currently advertises `on`/`off`; familiar non-off levels such as `high` map to `on` |
 

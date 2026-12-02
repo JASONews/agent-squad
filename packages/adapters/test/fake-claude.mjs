@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const mode = process.env.FAKE_CLAUDE_MODE ?? 'success';
@@ -38,6 +38,18 @@ if (args.includes('--safe-mode') && mode === 'catalog') {
       { value: 'custom', supportsEffort: false, supportedEffortLevels: ['high'] },
     ] },
   } }));
+  process.exit(0);
+}
+
+if (args.includes('--safe-mode') && mode === 'catalog-2.1.334') {
+  let input = '';
+  for await (const chunk of process.stdin) input += chunk;
+  const request = JSON.parse(input);
+  if (request.type !== 'control_request' || request.request.subtype !== 'initialize') process.exit(2);
+  process.stdout.write(readFileSync(
+    new URL('./claude-code-2.1.334-initialize.jsonl', import.meta.url),
+    'utf8',
+  ));
   process.exit(0);
 }
 

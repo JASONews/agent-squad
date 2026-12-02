@@ -35,6 +35,8 @@ if (args[0] === 'models') {
   process.stdout.write('gemini-3.6-flash-high\n');
   process.stdout.write('claude-opus-4-6-thinking\n');
   process.stdout.write('gemini-4-neon-xhigh\tGemini 4 Neon (XHigh)\n'.repeat(2));
+  process.stdout.write('gemini-4-carbon-medium\tGemini 4 Carbon (Medium)\n');
+  process.stdout.write('gemini-pro-orchestrator\tOrchestrator (Carbon)\n');
   process.stdout.write('Claude Sonnet 4.6 (Thinking)\n');
   process.exit(0);
 }

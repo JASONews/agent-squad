@@ -75,7 +75,7 @@ export function buildServer(): McpServer {
   server.registerTool(
     'list_subagent_types',
     {
-      description: 'List subagent CLI capabilities and model routing profiles. Use model_discovery.models[].id (not label) and the reasoning efforts advertised for that model. Antigravity variant IDs already select the effort.',
+      description: 'List subagent CLI capabilities and model routing profiles. Use model_discovery.models[].id (not label) and its advertised reasoning efforts. Omit reasoning_effort for Antigravity variant IDs and for models with an empty reasoning_efforts list (e.g. Orchestrator).',
       inputSchema: schema(listSubagentTypesSchema),
     },
     async (args) => {

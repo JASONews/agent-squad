@@ -1279,6 +1279,83 @@ describe('services', () => {
     expect(observedDiscoveryCwds).toEqual(['/repo/project']);
   });
 
+  it('listSubagentTypes filters effort hints to finite discovered options', async () => {
+    let globalReasoningEfforts: string[] | undefined = ['low'];
+    const finiteEffortAdapter: CliAdapter = {
+      cliType: 'mock',
+      detect: async () => ({ available: true }),
+      capabilities: () => ({ mcp: false, plugin: false, headless: true, resume: true, persistentServer: false, autoApprove: true, structuredOutput: true }),
+      modelProfiles: {
+        '*': {
+          effortProfiles: {
+            low: { summary: 'Official low effort' },
+            high: { summary: 'Official high effort' },
+          },
+        },
+      },
+      modelProfileOverrides: {
+        fixed: {
+          effortProfiles: {
+            high: { priority: 99 },
+          },
+        },
+      },
+      discoverModels: async () => ({
+        status: 'available',
+        source: 'finite effort fixture',
+        models: [
+          {
+            id: 'fixed',
+            reasoningEfforts: ['high'],
+            defaultReasoningEffort: 'low',
+          },
+          { id: 'none', reasoningEfforts: [] },
+          { id: 'inherited' },
+        ],
+        defaultModel: 'fixed',
+        defaultReasoningEffort: 'high',
+        ...(globalReasoningEfforts === undefined
+          ? {}
+          : { reasoningEfforts: globalReasoningEfforts }),
+      }),
+      spawnSubagent: async (input: SpawnInput) => ({ subagentId: input.subagentId, status: 'ready' }),
+      send: async (_input: SendInput) => ({ status: 'completed', reply: 'ok' }),
+    };
+    const r = new AdapterRegistry();
+    r.register('finite-efforts', finiteEffortAdapter);
+
+    const discovered = (await listSubagentTypes(db, r)).available_subagents[0]!.model_discovery;
+    const models = Object.fromEntries(discovered.models.map((model) => [model.id, model]));
+    expect(models.fixed).toMatchObject({
+      reasoning_efforts: ['high'],
+      default_reasoning_effort: 'low',
+      profile: {
+        source: 'merged',
+        effort_profiles: {
+          high: { summary: 'Official high effort', priority: 99 },
+        },
+      },
+    });
+    expect(models.none?.reasoning_efforts).toEqual([]);
+    expect(models.none?.profile).not.toHaveProperty('effort_profiles');
+    expect(models.inherited?.profile?.effort_profiles).toEqual({
+      low: { summary: 'Official low effort' },
+    });
+    expect(discovered).toMatchObject({
+      default_model: 'fixed',
+      reasoning_efforts: ['low'],
+      default_reasoning_effort: 'high',
+    });
+
+    globalReasoningEfforts = undefined;
+    const advisory = (await listSubagentTypes(db, r)).available_subagents[0]!.model_discovery;
+    const inherited = advisory.models.find((model) => model.id === 'inherited');
+    expect(inherited?.profile?.effort_profiles).toEqual({
+      low: { summary: 'Official low effort' },
+      high: { summary: 'Official high effort' },
+    });
+  });
+
   it('listSubagentTypes keeps the CLI available when model discovery throws', async () => {
     const discoveryFailureAdapter: CliAdapter = {
       cliType: 'mock',

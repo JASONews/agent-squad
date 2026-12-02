@@ -41,6 +41,21 @@ describe('firstSendArgs', () => {
     expect(args).toContain('gpt-5.5');
     expect(args).toContain('model_reasoning_effort="xhigh"');
   });
+  it('keeps the Codex 0.173.0-compatible first-turn argv ordering', () => {
+    expect(firstSendArgs(p, '/repo', '/tmp/last.txt', {
+      model: 'gpt-6.2-sol',
+      reasoningEffort: 'ultra',
+    })).toEqual([
+      'exec',
+      '--model', 'gpt-6.2-sol',
+      '-c', 'model_reasoning_effort="ultra"',
+      '--cd', '/repo',
+      '--sandbox', 'workspace-write',
+      '-c', 'approval_policy="never"',
+      '--json',
+      '--output-last-message', '/tmp/last.txt',
+    ]);
+  });
 });
 
 describe('resumeArgs', () => {
@@ -60,5 +75,18 @@ describe('resumeArgs', () => {
     expect(args).toContain('--model');
     expect(args).toContain('gpt-5.5');
     expect(args).toContain('model_reasoning_effort="xhigh"');
+  });
+  it('keeps the Codex 0.173.0-compatible resume argv ordering', () => {
+    expect(resumeArgs(p, '/repo', '/tmp/last.txt', {
+      model: 'gpt-6.2-sol',
+      reasoningEffort: 'ultra',
+    })).toEqual([
+      'exec', 'resume',
+      '--model', 'gpt-6.2-sol',
+      '-c', 'model_reasoning_effort="ultra"',
+      '-c', 'approval_policy="never"',
+      '--json',
+      '--output-last-message', '/tmp/last.txt',
+    ]);
   });
 });

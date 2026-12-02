@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AntigravityAdapter } from '../src/antigravity/adapter.js';
+import { agyModelArgs } from '../src/shared/native-models.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -57,12 +58,25 @@ describe('AntigravityAdapter.discoverModels', () => {
       status: 'available',
       source: 'agy models',
       models: [
-        { id: 'gemini-3.6-flash-high' },
+        { id: 'gemini-3.6-flash-high', reasoningEfforts: ['high'], defaultReasoningEffort: 'high' },
         { id: 'claude-opus-4-6-thinking' },
-        { id: 'gemini-4-neon-xhigh', label: 'Gemini 4 Neon (XHigh)' },
+        { id: 'gemini-4-neon-xhigh', label: 'Gemini 4 Neon (XHigh)', reasoningEfforts: ['xhigh'], defaultReasoningEffort: 'xhigh' },
+        { id: 'gemini-4-carbon-medium', label: 'Gemini 4 Carbon (Medium)', reasoningEfforts: ['medium'], defaultReasoningEffort: 'medium' },
+        { id: 'gemini-pro-orchestrator', label: 'Orchestrator (Carbon)', reasoningEfforts: [] },
         { id: 'Claude Sonnet 4.6 (Thinking)' },
       ],
     });
+  });
+
+  it('preserves exact variants and only passes a separate effort to configurable models', () => {
+    expect(agyModelArgs('gemini-4-carbon-high\tGemini 4 Carbon (High)', 'low'))
+      .toEqual(['--model', 'gemini-4-carbon-high']);
+    expect(agyModelArgs('Gemini 3.5 Flash (High)', 'low')).toEqual(['--model', 'Gemini 3.5 Flash (High)']);
+    for (const id of ['gemini-pro-orchestrator', 'gemini-pro-orchestrator-neon', 'Orchestrator (Argon)']) {
+      expect(agyModelArgs(id, 'high')).toEqual(['--model', id]);
+    }
+    expect(agyModelArgs('gemini-4-carbon', 'high')).toEqual(['--model', 'gemini-4-carbon', '--effort', 'high']);
+    expect(agyModelArgs(undefined, 'low')).toEqual(['--effort', 'low']);
   });
 });
 

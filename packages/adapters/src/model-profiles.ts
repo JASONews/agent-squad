@@ -126,7 +126,7 @@ const flashProfile: ModelCapabilityProfile = {
   priority: 85,
 };
 
-export const OFFICIAL_MODEL_PROFILE_CATALOG_VERSION = 2;
+export const OFFICIAL_MODEL_PROFILE_CATALOG_VERSION = 3;
 
 export const OFFICIAL_MODEL_PROFILES: Record<CliType, ModelProfileCatalog> = {
   codex: {
@@ -156,6 +156,12 @@ export const OFFICIAL_MODEL_PROFILES: Record<CliType, ModelProfileCatalog> = {
     '*gemini*flash*': flashProfile,
   },
   antigravity: {
+    'gemini-4-carbon*': {
+      summary: 'Single-model reasoning for complex debugging and planning.',
+      strengths: ['Tracing interactions across modules', 'Planning changes with multiple constraints'],
+      weaknesses: ['Use a lighter model for routine edits'],
+      recommendedFor: ['complex_debugging', 'architecture_decision'], priority: 82,
+    },
     'gemini-4-neon*': {
       ...sonnetProfile, summary: 'Balanced reasoning for complex coding and analysis.',
     },
@@ -163,7 +169,7 @@ export const OFFICIAL_MODEL_PROFILES: Record<CliType, ModelProfileCatalog> = {
       ...opusProfile, summary: 'Reasoning and planning for multi-step engineering tasks.',
     },
     'gemini-4-hydrogen*': flashProfile,
-    'gemini-pro-orchestrator-*': {
+    'gemini-pro-orchestrator*': {
       summary: 'Multi-model planning and implementation.', recommendedFor: ['multi_step_implementation'],
       weaknesses: ['Not suitable when execution must stay on one model'], priority: 75,
     },
